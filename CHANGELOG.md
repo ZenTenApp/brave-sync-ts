@@ -1,3 +1,10 @@
+## [1.0.4](https://github.com/ZenTenApp/brave-sync-ts/compare/release-v1.0.3...release-v1.0.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* surface GET_UPDATES failures instead of reporting an empty chain ([58d234d](https://github.com/ZenTenApp/brave-sync-ts/commit/58d234d57893cb93ace08032871529d52ff73f4c))
+
 ## [1.0.3](https://github.com/ZenTenApp/brave-sync-ts/compare/release-v1.0.2...release-v1.0.3) (2026-11-23)
 
 
