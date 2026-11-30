@@ -5,6 +5,7 @@
 export {
   sendSyncRequest,
   fetchNigoriSettings,
+  assertGetUpdatesSucceeded,
   commitEntities,
   getCommitError,
   type SyncClientOptions,

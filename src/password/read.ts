@@ -12,7 +12,7 @@ import {
   PasswordSpecificsDataSchema,
   type PasswordSpecificsData_Notes_Note,
 } from "../proto/index.js";
-import { sendSyncRequest, type SyncClientOptions } from "../sync/client.js";
+import { assertGetUpdatesSucceeded, sendSyncRequest, type SyncClientOptions } from "../sync/client.js";
 import { nigoriDecrypt } from "../crypto/nigori.js";
 import { BRAVE_SYNC_CONSTANTS } from "../types.js";
 
@@ -153,6 +153,8 @@ export async function fetchPasswords(
     });
 
     const response = await sendSyncRequest(options, message);
+    // A server error must surface as a failure, not as an empty result.
+    assertGetUpdatesSucceeded(response);
 
     if (!response.getUpdates) {
       return {

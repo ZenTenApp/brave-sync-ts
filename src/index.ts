@@ -78,6 +78,7 @@ export {
 export {
   sendSyncRequest,
   fetchNigoriSettings,
+  assertGetUpdatesSucceeded,
   commitEntities,
   getCommitError,
   initializeNigori,
