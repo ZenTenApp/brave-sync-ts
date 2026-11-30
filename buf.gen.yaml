@@ -4,5 +4,8 @@ plugins:
     out: src/proto/generated
     opt:
       - target=ts
+      # Node's ESM resolver needs explicit extensions on relative imports;
+      # without this the built dist/ fails to load outside a bundler.
+      - import_extension=js
 inputs:
   - directory: schema/protobuf/sync_pb

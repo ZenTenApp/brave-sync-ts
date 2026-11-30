@@ -19,4 +19,8 @@ jobs:
       - run: npm ci
       - run: npm run build:proto
       - run: npm run build
+      # Consumers load dist/ with Node's ESM resolver (no bundler), which rejects
+      # extensionless relative imports. Fail here instead of in a consumer.
+      - name: Load dist/ in plain Node
+        run: node -e "import('./dist/index.js')"
       - run: npm run test:run
