@@ -191,10 +191,31 @@ export async function sendSyncRequest(
 }
 
 /**
+ * Throw if a GET_UPDATES response reports a server-side error.
+ *
+ * The server can answer HTTP 200 with a non-zero `errorCode` (for example
+ * THROTTLED or TRANSIENT_ERROR) and no `getUpdates` payload. Without this
+ * check that answer reads as "no entities", so callers would report an empty
+ * chain instead of a failed request.
+ *
+ * @param response - Server response to a GET_UPDATES message
+ * @throws Error naming the server error code and message
+ */
+export function assertGetUpdatesSucceeded(response: ClientToServerResponse): void {
+  if (response.errorCode !== 0) {
+    const detail = response.errorMessage ? `: ${response.errorMessage}` : "";
+    throw new Error(`Server error code ${response.errorCode}${detail}`);
+  }
+}
+
+/**
  * Fetch Nigori encryption settings from the server.
  *
  * @param options - Sync client options
- * @returns Nigori settings, or null if not found
+ * @returns Nigori settings, or null when the server answered and the chain
+ *          has no Nigori entity (an uninitialized chain)
+ * @throws Error when the request fails, the server reports an error, or the
+ *         Nigori uses an unsupported key derivation method
  */
 export async function fetchNigoriSettings(
   options: SyncClientOptions
@@ -215,48 +236,49 @@ export async function fetchNigoriSettings(
     getUpdates,
   });
 
-  try {
-    const response = await sendSyncRequest(options, message);
+  // Transport and server errors propagate: only a successful answer that
+  // holds no Nigori entity means "this chain is not initialized". Returning
+  // null on errors made an unreachable or failing server look like an empty
+  // chain, which callers would treat as "no data" or answer by initializing a
+  // second Nigori.
+  const response = await sendSyncRequest(options, message);
+  assertGetUpdatesSucceeded(response);
 
-    if (!response.getUpdates) {
-      return null;
-    }
-
-    // Look for Nigori entity in response
-    for (const entity of response.getUpdates.entries) {
-      const specifics = entity.specifics;
-      if (specifics?.specificsVariant?.case === "nigori") {
-        const nigori = specifics.specificsVariant.value;
-
-        const method = nigori.customPassphraseKeyDerivationMethod ?? KEY_DERIVATION_PBKDF2;
-
-        if (method !== KEY_DERIVATION_SCRYPT && method !== KEY_DERIVATION_PBKDF2) {
-          throw new Error(`Unsupported key derivation method: ${method}`);
-        }
-
-        let salt: Uint8Array | undefined;
-        if (method === KEY_DERIVATION_SCRYPT) {
-          if (!nigori.customPassphraseKeyDerivationSalt) {
-            throw new Error("No salt found in Nigori settings for scrypt method");
-          }
-          const saltBase64 = nigori.customPassphraseKeyDerivationSalt;
-          salt = Uint8Array.from(atob(saltBase64), (c) => c.charCodeAt(0));
-        }
-
-        return {
-          passphraseType: nigori.passphraseType ?? 0,
-          keyDerivationMethod: method,
-          salt,
-          encryptEverything: nigori.encryptEverything ?? false,
-        };
-      }
-    }
-
-    return null;
-  } catch (error) {
-    console.warn("Could not fetch Nigori settings:", error);
+  if (!response.getUpdates) {
     return null;
   }
+
+  // Look for Nigori entity in response
+  for (const entity of response.getUpdates.entries) {
+    const specifics = entity.specifics;
+    if (specifics?.specificsVariant?.case === "nigori") {
+      const nigori = specifics.specificsVariant.value;
+
+      const method = nigori.customPassphraseKeyDerivationMethod ?? KEY_DERIVATION_PBKDF2;
+
+      if (method !== KEY_DERIVATION_SCRYPT && method !== KEY_DERIVATION_PBKDF2) {
+        throw new Error(`Unsupported key derivation method: ${method}`);
+      }
+
+      let salt: Uint8Array | undefined;
+      if (method === KEY_DERIVATION_SCRYPT) {
+        if (!nigori.customPassphraseKeyDerivationSalt) {
+          throw new Error("No salt found in Nigori settings for scrypt method");
+        }
+        const saltBase64 = nigori.customPassphraseKeyDerivationSalt;
+        salt = Uint8Array.from(atob(saltBase64), (c) => c.charCodeAt(0));
+      }
+
+      return {
+        passphraseType: nigori.passphraseType ?? 0,
+        keyDerivationMethod: method,
+        salt,
+        encryptEverything: nigori.encryptEverything ?? false,
+      };
+    }
+  }
+
+  return null;
 }
 
 /**
