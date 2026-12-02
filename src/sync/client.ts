@@ -21,7 +21,8 @@
  *             hostname for TLS SNI (equivalent to curl --connect-to).
  *             Skipped gracefully when dns/https modules are unavailable.
  *
- * See ./dns-fallback.ts for the Tier 2 implementation.
+ * See ./node-dns.ts for the Tier 2 implementation. Browser bundles get
+ * ./node-dns.browser.ts instead, which skips Tier 2.
  */
 
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
@@ -40,7 +41,9 @@ import {
 import { CommitResponse_ResponseType } from "../proto/generated/sync_pb.js";
 import { BRAVE_SYNC_CONSTANTS, KEY_DERIVATION_PBKDF2, KEY_DERIVATION_SCRYPT, type NigoriSettings } from "../types.js";
 import type { NetworkAdapter } from "./adapter.js";
-import { httpsPostWithIp, isDnsError, resolveViaNodeDns } from "./dns-fallback.js";
+import { isDnsError } from "./dns-fallback.js";
+// Replaced by ./node-dns.browser.js in browser bundles (package.json "browser").
+import { httpsPostWithIp, resolveViaNodeDns } from "./node-dns.js";
 
 /**
  * Options for the sync client.
