@@ -1,3 +1,10 @@
+## [1.0.5](https://github.com/ZenTenApp/brave-sync-ts/compare/release-v1.0.4...release-v1.0.5) (2026-12-03)
+
+
+### Bug Fixes
+
+* keep the Node.js DNS fallback out of browser bundles ([3b0dc5f](https://github.com/ZenTenApp/brave-sync-ts/commit/3b0dc5fb1e16fa7f126ef395391184d79c0e31bb))
+
 ## [1.0.4](https://github.com/ZenTenApp/brave-sync-ts/compare/release-v1.0.3...release-v1.0.4) (2026-11-30)
 
 
