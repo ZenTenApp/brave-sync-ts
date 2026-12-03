@@ -1,0 +1,1 @@
+{"version":3,"file":"dns-fallback.d.ts","sourceRoot":"","sources":["../../src/sync/dns-fallback.ts"],"names":[],"mappings":"AAAA;;;;;;;;;;;GAWG;AAMH,+CAA+C;AAC/C,MAAM,MAAM,UAAU,GAAG,MAAM,GAAG,SAAS,GAAG,cAAc,GAAG,SAAS,CAAC;AAEzE;;;;;;;;;;GAUG;AACH,wBAAgB,aAAa,IAAI,UAAU,CAwB1C;AAMD;;;;;;;;GAQG;AACH,wBAAgB,UAAU,CAAC,GAAG,EAAE,OAAO,GAAG,OAAO,CAchD"}
